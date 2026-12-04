@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Favorite Albums FAQ</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="sidebar.js" defer></script>
+  </head>
+  <body>
+    <div id="sidebar-container"></div>
+
+    <main class="content">
+      <h1>FAQ</h1>
+      <p>
+        This page provides answer to common question about My Favorite Albums.
+        It covers general overview questions about the application and specific
+        question about how the software works.
+      </p>
+      <p>
+        This page should not be used as an explanation on how to do something
+        with My Favorite Albums. The Tutorials would be better suited for this.
+      </p>
+
+      <h1>General Overview Questions</h1>
+      <h3>What is My Favorite Albums?</h3>
+      My favorite Albums is a software application that can analyze and display
+      a users album ranked data.
+      <h3>What analysis does My Favorite Albums provide?</h3>
+      My favorite albums provides a few different analysis'. These include:
+      <ul>
+        <li>Favorite albums by year</li>
+        <li>Number one albums by year</li>
+        <li>Albums by a specific artist</li>
+        <li>Comparisons between artists</li>
+        <li>Favorite artists</li>
+        <li>Vinyl collection analysis</li>
+      </ul>
+      <h3>What programming experience is needed to use My Favorite Albums?</h3>
+      <p>
+        Little to know experience is needed if the goal is solely to run My
+        Favorite Albums. If you want to extend the program some R programming
+        experience is likely needed
+      </p>
+      <h3>Does My Favorite Albums support EPs and live albums?</h3>
+      <p>
+        <strong>Yes</strong>. My Favorite albums supports EP's and Live albums.
+        When the user provides data they must however specify if it is a live or
+        EP.
+      </p>
+
+      <h1>Software Questions</h1>
+      <h3>How is the data formatted in the app?</h3>
+      <p>
+        See <a href="Preparing_Your_Data.html">Preparing Your Data</a> for a
+        more in depth explanation.
+      </p>
+      <p>
+        But for a short explanation the data is a CSV. It must contain: Year,
+        Ranking, Album, Artist, Rating, Vinyl, EP, and Live columns. The data
+        should be sorted by year first then a ranking of the album within that
+        specific year.
+      </p>
+      <p>See below for an example of the correctly formatted CSV</p>
+
+      <pre
+        class="csv-example"
+      ><code>Year,Ranking,Album,Artist,Rating,Vinyl,Ep,Live
+1998,1,American Water,Silver Jews,10,y,,
+1998,2,Mezzanine,Massive Attack,8.8,,,
+1998,3,Car Wheels On a Gravel Road,Lucinda Williams,8.6,,,
+1999,1,When the Pawn,Fiona Apple,9.5,,,
+1999,2,Le Tigre,Le Tigre,7,,,
+2000,1,Stories from the City Stories from the Sea,PJ Harvey,9,,,
+</code></pre>
+      <h3>Is the data automatically updated?</h3>
+      <p>
+        <strong>No</strong>. The Album is data is not automatically updated and
+        requires a manual updates from the user
+      </p>
+      <h3>What are the Prerequisites to use My Favorite Albums?</h3>
+      Below are the Prerequisites to use My Favorite Albums. However the
+      tutorials cover how to accomplish all of these points.
+      <ul>
+        <li>R and Rstudio installed</li>
+        <li>My Favorite Albums installed</li>
+        <li>
+          Necessary packages installed
+          <ul>
+            <li>shiny</li>
+            <li>dplyr</li>
+            <li>ggplot2</li>
+            <li>plotly</li>
+          </ul>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>
