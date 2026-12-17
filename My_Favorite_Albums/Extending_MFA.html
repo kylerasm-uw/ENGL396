@@ -11,92 +11,215 @@
     <div id="sidebar-container"></div>
 
     <main class="content">
-      <h1>Extending My Favorite Albums</h1>
+      <h1>Extending My Favorite Albums Tutorial</h1>
 
       <h2>Overview</h2>
       <p>
-        This guide is for users who have some experience with programming and
-        likely R. This guide explains how to extend my favorite albums by adding
-        a new tab
+        This tutorial is for users who have some experience with programming
+        and, potentially, R. This tutorial explains how to extend My Favorite
+        Albums by adding a new tab.
       </p>
 
       <h2>Prerequisites</h2>
       <ul>
         <li>RStudio and R installed.</li>
-        <li>My Favorite Albums downloaded</li>
+        <li>My Favorite Albums downloaded.</li>
         <li>Basic knowledge of programming.</li>
       </ul>
 
-      <h2>Adding Your Own Tab</h2>
+      <h2>Adding Your Own Tab (Tutorial)</h2>
       <p>
-        To extend My Favorite Albums, create a new tab that provides an
-        additional way to analyze the album data. Before starting, consider what
-        information your tab will need as input, such as a year, artist, or
-        other selection.
+        To extend My Favorite Albums, you will likely want to add your own tab.
+        This tutorial will demonstrate how to add a tab via an example. The new
+        tab will display a histogram of albums listened to per year with a
+        slider input for years and a dropdown for bin size.
       </p>
 
+      <h3>1. Writing the Function</h3>
       <ol>
         <li>
-          Create a new R file in the main directory. Give the file a name that
-          relates to the function the tab will serve. such as
-          <code>My_Tab.R</code>.
+          First, create a new .R file in the main directory. Name it something
+          that relates to the function it serves; for example,
+          <code>year_histogram.R</code>. See below for this process.
+          <figure>
+            <img
+              src="assets/Create_File.png"
+              style="width: 500px; height: auto"
+            />
+            <figcaption>Creating the File</figcaption>
+          </figure>
         </li>
-
         <li>
-          Write a function in your new file that can be called later from
-          <code>app_server.R</code>. This function should perform some analysis
-          on the album data and return a result, such as a list.
-        </li>
-
-        <li>
-          Open <code>app.R</code> and add your new file to the list of sourced
-          files. For example:
-
-          <pre class="code-example"><code>source("My_Tab.R")</code></pre>
-        </li>
-
-        <li>
-          Open <code>app_ui.R</code> and add your new tab to the existing
-          tabset. The example below shows the tab panel for Top Albums by Year.
-
+          Next, we want to write a function that returns something of use to the
+          user. For this example, the function returns a plot. The function
+          should likely have inputs that the user can adjust from the app UI.
+          For this example, we have three inputs: startyear, endyear, and
+          binsize. See below for the full code. The full code contains optional
+          roxygen documentation.
           <pre
             class="code-example"
-          ><code>tabPanel("Top Albums by Year", htmlOutput("textTopAlbums"),
-    selectInput("year", "Choose a year:", all_years),
-    actionButton("action_button2", label = "Submit"),
-    htmlOutput("textBreak"), tableOutput("year_table"))</code></pre>
-        </li>
+          ><code># Create a histogram showing the number of albums ranked per year
+#' @title year_histogram
+#' @description Creates a histogram displaying the number of albums ranked per year with adjustable bin size
+#' @param var.startyear The starting year to include
+#' @param var.endyear The last year to include
+#' @param var.binsize Size of the bins for the histogram
+#' @return A Plotly histogram displaying the number of albums ranked per year with adjustable bin size
+#' @examples
+#' year_histogram(2000, 2020, 1)
+#' year_histogram(1990, 2000, 10)
+#'
+#' @export
+year_histogram &lt;- function(var.startyear, var.endyear, var.binsize){
+  # Filter albums based on years
+  year_albums &lt;- filter(album_data, Year >= var.startyear, Year <= var.endyear)
 
-        <li>
-          Open <code>app_server.R</code> and add code to call the function you
-          created earlier. This code should also generate any HTML needed for
-          headings and display elements. It should as well as connect buttons to
-          their corresponding events. The example below shows how the Top Albums
-          by Year tab is created in <code>app_server.R</code>.
+  # Create histogram
+  p1 &lt;- ggplot(year_albums, aes(x = Year)) +
+    geom_histogram(
+      # Calculate and create text for hovering over bins
+      aes(text = paste0(
+        "Years: ",
+        round(after_stat(x) - var.binsize / 2 + 0.5),
+        " - ",
+        pmin(var.endyear, round(after_stat(x) + var.binsize / 2 - 0.5)),
+        "&lt;br&gt;Number of Albums: ",
+        after_stat(count)
+      )),
+      binwidth = var.binsize,
+      boundary = var.startyear - 0.5
+    ) +
 
-          <pre class="code-example"><code>output$textTopAlbums &lt;- renderUI({
-    HTML("&lt;h2&gt;Top Albums by Year&lt;/h2&gt;&lt;br&gt;")
-})
+    # Label the axes and add a plot title
+    xlab("Year") +
+    ylab("Number of Albums") +
+    labs(title = "Number of Albums Ranked per Year") +
 
-output$textBreak &lt;- renderUI({
-    HTML("&lt;br&gt;&lt;br&gt;")
-})
+    # X-axis ticks
+    scale_x_continuous(breaks = seq(var.startyear, var.endyear, 5)) +
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
 
-observeEvent(input$action_button2, {
-
-    output$year_table &lt;- renderTable({
-        return(year_albums(input$year))
-    })
-
-})</code></pre>
-        </li>
-
-        <li>
-          Run <code>app.R</code> again and verify that your new tab appears.
-          Test any inputs that you created and make the resulting data is
-          correct.
+  # Convert ggplot into a Plotly histogram
+  plotly::config(
+    plotly::ggplotly(p1, tooltip = "text"),
+    displayModeBar = FALSE
+  )
+}</code></pre>
         </li>
       </ol>
+
+      <h3>2. Adding the tab in app_server.R</h3>
+      <p>
+        We need to add the tab in app_server.R. This is where we define the
+        outputs the user will see, as well as what is input into the function.
+      </p>
+      <ol>
+        <li>
+          We need to add some descriptive text for the user to see when they
+          open the tab. The name <code>textYearHistogram</code> will be
+          important when adding the tab in <code>app_ui.R</code>.
+          <pre class="code-example"><code># New Tab - Albums year histogram
+  output$textYearHistogram &lt;- renderUI({
+    HTML("&lt;h2>Number of Albums Ranked per Year&lt;/h2&gt;&lt;br&gt;")
+  })</code></pre>
+        </li>
+        <li>
+          We need to add the output plot as well to the tab. The inputs
+          <code>rng_histogram</code> and <code>bin_size</code> will be defined
+          in <code>app_ui.R</code>.
+          <pre
+            class="code-example"
+          ><code>output$year_histogram &lt;- renderPlotly({
+    return(year_histogram(input$rng_histogram[1],
+                          input$rng_histogram[2],
+                          as.numeric(input$bin_size)))
+  })</code></pre>
+        </li>
+      </ol>
+      All of this, put together, is shown below.
+      <pre class="code-example"><code># New Tab - Albums year histogram
+  output$textYearHistogram &lt;- renderUI({
+    HTML("&lt;h2>Number of Albums Ranked per Year&lt;/h2&gt;&lt;br&gt;")
+  })
+
+  output$year_histogram &lt;- renderPlotly({
+    return(year_histogram(input$rng_histogram[1],
+                          input$rng_histogram[2],
+                          as.numeric(input$bin_size)))
+  })</code></pre>
+
+      <h3>3. Adding the tab in app_ui.R</h3>
+      <p>
+        In <code>app_ui.R</code>, we need to add and populate the tab panel.
+      </p>
+      <ol>
+        <li>
+          We need to add a new tabPanel. This should be named something
+          descriptive and short, since this is what will be displayed in the UI.
+          <pre
+            class="code-example"
+          ><code>tabPanel("Number of Albums per Year")</code></pre>
+        </li>
+        <li>
+          We also need to add some HTML output for the user to see when they
+          open the tab. This is the text from earlier in
+          <code>app_server.R</code>.
+          <pre
+            class="code-example"
+          ><code>htmlOutput("textYearHistogram")</code></pre>
+        </li>
+        <li>
+          We need to add our inputs now. We have a slider and a select input.
+          The implementation is shown below. The input names must match the
+          names in <code>app_server.R</code>.
+          <pre
+            class="code-example"
+          ><code>sliderInput("rng_histogram", "Choose the Years",
+                             value = c(earliest_year, most_recent_year),
+                             min = earliest_year,
+                             max = most_recent_year,
+                             sep = "",
+                             step = 1),
+                 selectInput("bin_size", "Choose the Bin Size:",
+                             c("1 Year" = 1, "2 Years" = 2,
+                               "5 Years" = 5, "10 Years" = 10)),</code></pre>
+        </li>
+        <li>
+          The output must now also be added. Again, this must match the name in
+          <code>app_server.R</code>.
+          <pre
+            class="code-example"
+          ><code>plotlyOutput("year_histogram")),</code></pre>
+        </li>
+      </ol>
+      The entire code block is shown below.
+      <pre class="code-example"><code>tabPanel("Number of Albums per Year",
+                 htmlOutput("textYearHistogram"),
+                 sliderInput("rng_histogram", "Choose the Years",
+                             value = c(earliest_year, most_recent_year),
+                             min = earliest_year,
+                             max = most_recent_year,
+                             sep = "",
+                             step = 1),
+                 selectInput("bin_size", "Choose the Bin Size:",
+                             c("1 Year" = 1, "2 Years" = 2,
+                               "5 Years" = 5, "10 Years" = 10)),
+                 plotlyOutput("year_histogram")),</code></pre>
+
+      <h3>4. Updating app.R</h3>
+      <p>In app.R, you have to add one last line to source the new function:</p>
+      <pre class="code-example"><code>source("R/year_histogram.R")</code></pre>
+
+      <h3>5. Run the app</h3>
+      <p>
+        You have now added all the necessary code for the new tab. The last step
+        is to run the app and ensure the new tab is visible and functions
+        correctly. Below is an example of how this tutorial might render:
+      </p>
+      <figure>
+        <img src="assets/tab_output.png" style="width: 500px; height: auto" />
+        <figcaption>Example Output</figcaption>
+      </figure>
     </main>
   </body>
 </html>
